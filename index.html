@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hourly Temperature in Almaty · SDS 307</title>
+<style>
+:root{--page:#f6f5f2;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#ececec;--line:#e2e0db;--accent:#257de0;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--neutral:#9aa0aa;--pos:#f47230;--neg:#257de0;}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#2a2a2a;--line:#333;--accent:#338ced;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--neutral:#6b717a;--pos:#e76624;--neg:#338ced;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 28px}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:10px 0 12px;letter-spacing:-.02em}
+h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+.lead{font-size:19px;color:var(--ink2);max-width:760px;margin:0}
+.authors{margin-top:16px;color:var(--ink2);font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:22px;overflow-x:auto;padding-top:12px;padding-bottom:12px}
+nav a{color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+.sub{color:var(--ink2);margin:0 0 20px;max-width:760px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:28px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.tile b{display:block;font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.tile span{color:var(--ink2);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+@media (max-width:820px){.calc{grid-template-columns:1fr}}
+.field{margin-bottom:14px}
+.field label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px}
+.field label output{font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn{border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.result{text-align:center;padding:10px 0 18px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.result .big{font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.result .chg{font-size:18px;color:var(--ink2);margin-top:6px}
+.contrib{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.contrib .bar{height:14px;position:relative;background:linear-gradient(var(--grid),var(--grid)) center/1px 100% no-repeat}
+.contrib .bar i{position:absolute;top:1px;bottom:1px;border-radius:4px}
+.contrib .v{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--ink2)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-size:12px;fill:var(--ink2);font-family:inherit}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:6px 0 4px}
+.legend span::before{content:"";display:inline-block;width:12px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:6px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:7px 9px;border-radius:7px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:3}
+.tip b{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--ink2);font-weight:600}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.yes::before{content:"✓ "}.no::before{content:"✗ "}
+details{margin-top:12px}summary{cursor:pointer;color:var(--ink2);font-size:14px}
+footer{padding:36px 0 60px;color:var(--ink2);font-size:14px}
+footer a{color:var(--ink2)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 52px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:13px;font-weight:700;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="kicker">SDS 307 · Modern Regression Analysis · Final project</div>
+  <h1>Understanding Hourly Temperature in Almaty</h1>
+  <p class="lead">How are current weather and time of day associated with the temperature one hour later, after accounting for the current temperature?</p>
+  <div class="authors">Khamidulla Bexultan · Serikov Nurbolat</div>
+  <div class="tiles">
+    <div class="tile"><b id="t-rows"></b><span>hourly observations, 2023–2025</span></div>
+    <div class="tile"><b id="t-rmse"></b><span>test error (RMSE) of our model on 2025</span></div>
+    <div class="tile"><b id="t-cut"></b><span>lower error than “next hour = now”</span></div>
+    <div class="tile"><b id="t-r2"></b><span>of the hourly change explained</span></div>
+  </div>
+</header>
+<nav><div class="wrap"><a href="#try">Try the model</a><a href="#cycle">Daily cycle</a><a href="#data">Data quality</a><a href="#models">Models</a><a href="#findings">Findings</a><a href="#method">Method</a></div></nav>
+
+<main class="wrap">
+<section id="try">
+  <h2>Try the model</h2>
+  <p class="sub">Set the weather right now. The page uses the 108 coefficients of our final regression (fitted on 2023–2024) to predict the temperature one hour from now, and shows what pushes it up or down compared with a typical hour.</p>
+  <div class="card calc">
+    <div>
+      <div class="field"><label>Season</label><div class="seg" id="season"></div></div>
+      <div class="field"><label for="hour">Local hour (UTC+5) <output id="o-hour"></output></label><input id="hour" type="range" min="0" max="23" step="1"></div>
+      <div id="sliders"></div>
+      <div class="seg" style="margin-top:4px"><button class="btn" id="reset">Typical hour</button><button class="btn" data-p="sunny">Clear summer noon</button><button class="btn" data-p="night">Cloudy winter night</button><button class="btn" data-p="rain">Rainy spring evening</button></div>
+    </div>
+    <div>
+      <div class="result"><div class="note">Predicted temperature in one hour</div><div class="big" id="pred">–</div><div class="chg" id="chg"></div></div>
+      <div class="note" style="margin-bottom:6px">What moves the change (vs a typical hour of this season)</div>
+      <div id="contrib"></div>
+      <p class="note" style="margin-top:14px">Associations, not causes. Typical values are medians for that season and hour in 2023–2024.</p>
+    </div>
+  </div>
+</section>
+
+<section id="cycle">
+  <h2>The daily cycle changes with the season</h2>
+  <p class="sub">Average temperature change over the next hour, by local hour. Warming peaks around 06:00 in summer but 09:00 in winter, which is why the model includes an hour × season interaction.</p>
+  <div class="card"><div class="legend" id="lg-cycle"></div><div class="chart" id="ch-cycle"></div></div>
+</section>
+
+<section id="data">
+  <h2>Why we switched data source</h2>
+  <p class="sub">Open-Meteo’s plain ERA5 (25 km) temperature moves in artificial three-hour steps. Because we model a one-hour change, those steps would dominate. ERA5-Land (9 km) changes smoothly, so we used it.</p>
+  <div class="card"><div class="legend" id="lg-era"></div><div class="chart" id="ch-era"></div></div>
+</section>
+
+<section id="models">
+  <h2>Each step of the model helps</h2>
+  <p class="sub">Every model was trained on 2023–2024 and scored once on 2025, a year it never saw.</p>
+  <div class="grid2">
+    <div class="card"><div class="note" style="margin-bottom:8px">Test RMSE on 2025, °C (lower is better)</div><div class="chart" id="ch-models"></div></div>
+    <div class="card"><div class="note" style="margin-bottom:8px">Share of the hourly change explained on 2025</div><div class="chart" id="ch-r2"></div><p class="note">“Next hour = now” explains 0 % of the change by definition. R² of the temperature itself is about 0.99 for every model, so it cannot tell them apart.</p></div>
+  </div>
+  <div class="card" style="margin-top:18px"><div class="note" style="margin-bottom:4px">One test week, 7–13 April 2025: actual vs predicted temperature one hour ahead</div><div class="legend" id="lg-week"></div><div class="chart" id="ch-week"></div></div>
+</section>
+
+<section id="findings">
+  <h2>What we found</h2>
+  <p class="sub">Effect on the temperature one hour later, holding everything else fixed, with 95% confidence intervals from Newey–West standard errors.</p>
+  <div class="card" style="overflow-x:auto"><table id="tbl"><thead><tr><th>Change</th><th class="num">Effect (°C)</th><th class="num">95% CI</th><th>Hypothesis</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="method">
+  <h2>Method in five steps</h2>
+  <ol class="steps">
+    <li><b>Data.</b> Open-Meteo Historical API, ERA5-Land reanalysis for Almaty (43.24° N, 76.89° E), every hour of 2023–2025. No missing values, duplicates or gaps.</li>
+    <li><b>Features.</b> Fixed UTC+5 time (Almaty changed its clock in March 2024), season, wind direction as sin and cos, a daylight flag, and the target: temperature one hour later.</li>
+    <li><b>Split by time.</b> Train 2023, choose the model on 2024, test once on 2025. No random split, because neighbouring hours are nearly identical.</li>
+    <li><b>Five models.</b> From persistence (“next hour = now”) up to multiple regression with hour × season and cloud × daylight interactions.</li>
+    <li><b>Checks.</b> Residual plots, Q-Q plot, autocorrelation (Durbin–Watson 1.19, so Newey–West errors with 48 lags) and VIF (all below 3.5).</li>
+  </ol>
+  <details><summary>Limits</summary><p class="note">Grid-cell estimates rather than one station; associations, not causes; heavy-tailed, autocorrelated errors; snow is rare; only three years.</p></details>
+</section>
+</main>
+<footer class="wrap">Data: <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a> (ECMWF ERA5-Land). Model: OLS in Python statsmodels. Code and notebook are in this repository.</footer>
+
+<script>
+const D = {"params": {"Intercept": 14.857419035139388, "C(hour)[T.1]": -0.08817538101356583, "C(hour)[T.2]": 0.0646322823744423, "C(hour)[T.3]": 0.10569384165127757, "C(hour)[T.4]": 0.12655024083687927, "C(hour)[T.5]": 0.14438852261101065, "C(hour)[T.6]": 0.8125361979621779, "C(hour)[T.7]": 1.7836333627497067, "C(hour)[T.8]": 1.8237224063563384, "C(hour)[T.9]": 0.9932701034164283, "C(hour)[T.10]": 0.5124279340224454, "C(hour)[T.11]": 0.12241481490273198, "C(hour)[T.12]": -0.20019493471400907, "C(hour)[T.13]": -0.47940097341571963, "C(hour)[T.14]": -0.7251367351297011, "C(hour)[T.15]": -0.9557586865625773, "C(hour)[T.16]": -1.3575974233403771, "C(hour)[T.17]": -1.465466042949576, "C(hour)[T.18]": -1.0156725840688123, "C(hour)[T.19]": -0.6322041336848392, "C(hour)[T.20]": -0.48890988853389405, "C(hour)[T.21]": -0.32226476319477637, "C(hour)[T.22]": -0.15407447062758897, "C(hour)[T.23]": 0.081558573085351, "C(season)[T.spring]": 0.025014077943293522, "C(season)[T.summer]": -0.1245268673866664, "C(season)[T.winter]": -0.0426612374468438, "C(hour)[T.1]:C(season)[T.spring]": -0.06055381653163801, "C(hour)[T.2]:C(season)[T.spring]": -0.08064519520379537, "C(hour)[T.3]:C(season)[T.spring]": -0.07289120082389478, "C(hour)[T.4]:C(season)[T.spring]": -0.005000385702347995, "C(hour)[T.5]:C(season)[T.spring]": 0.33915783647329145, "C(hour)[T.6]:C(season)[T.spring]": 0.7212870083308458, "C(hour)[T.7]:C(season)[T.spring]": -0.20489093499057398, "C(hour)[T.8]:C(season)[T.spring]": -1.1804167284204814, "C(hour)[T.9]:C(season)[T.spring]": -0.6627206627265931, "C(hour)[T.10]:C(season)[T.spring]": -0.45514585885000514, "C(hour)[T.11]:C(season)[T.spring]": -0.2283488110965693, "C(hour)[T.12]:C(season)[T.spring]": -0.24571258699387288, "C(hour)[T.13]:C(season)[T.spring]": -0.12473627430794959, "C(hour)[T.14]:C(season)[T.spring]": 0.04166174557080474, "C(hour)[T.15]:C(season)[T.spring]": 0.13234278658783905, "C(hour)[T.16]:C(season)[T.spring]": 0.29475088934674704, "C(hour)[T.17]:C(season)[T.spring]": 0.1745713585143917, "C(hour)[T.18]:C(season)[T.spring]": -0.7388422202414936, "C(hour)[T.19]:C(season)[T.spring]": -0.9302386356432434, "C(hour)[T.20]:C(season)[T.spring]": -0.2570991230729638, "C(hour)[T.21]:C(season)[T.spring]": -0.16618376574835336, "C(hour)[T.22]:C(season)[T.spring]": -0.1787697307342134, "C(hour)[T.23]:C(season)[T.spring]": -0.1613621720438822, "C(hour)[T.1]:C(season)[T.summer]": 0.21219178075733305, "C(hour)[T.2]:C(season)[T.summer]": 0.17403699120937421, "C(hour)[T.3]:C(season)[T.summer]": 0.14180822070953525, "C(hour)[T.4]:C(season)[T.summer]": 0.31690651280498905, "C(hour)[T.5]:C(season)[T.summer]": 1.3946414670462617, "C(hour)[T.6]:C(season)[T.summer]": 2.6522632590279946, "C(hour)[T.7]:C(season)[T.summer]": 0.33289504660844327, "C(hour)[T.8]:C(season)[T.summer]": -1.066150970541519, "C(hour)[T.9]:C(season)[T.summer]": -0.4715300078149226, "C(hour)[T.10]:C(season)[T.summer]": -0.22142447767361143, "C(hour)[T.11]:C(season)[T.summer]": -0.06705588621908198, "C(hour)[T.12]:C(season)[T.summer]": 0.2711066506267965, "C(hour)[T.13]:C(season)[T.summer]": 0.3843082544340294, "C(hour)[T.14]:C(season)[T.summer]": 0.6303058748925897, "C(hour)[T.15]:C(season)[T.summer]": 0.5763867817293684, "C(hour)[T.16]:C(season)[T.summer]": 0.9228786243608493, "C(hour)[T.17]:C(season)[T.summer]": 0.8293321890655456, "C(hour)[T.18]:C(season)[T.summer]": 0.14565311475337506, "C(hour)[T.19]:C(season)[T.summer]": -1.155869332705123, "C(hour)[T.20]:C(season)[T.summer]": -0.6352594308433019, "C(hour)[T.21]:C(season)[T.summer]": -0.14419335522868415, "C(hour)[T.22]:C(season)[T.summer]": -0.1253169401189962, "C(hour)[T.23]:C(season)[T.summer]": -0.030425921149039387, "C(hour)[T.1]:C(season)[T.winter]": -0.21239728284923293, "C(hour)[T.2]:C(season)[T.winter]": -0.24667414526672538, "C(hour)[T.3]:C(season)[T.winter]": -0.21997175258850987, "C(hour)[T.4]:C(season)[T.winter]": -0.17208788231376104, "C(hour)[T.5]:C(season)[T.winter]": -0.14899185730292785, "C(hour)[T.6]:C(season)[T.winter]": -0.8420203731892328, "C(hour)[T.7]:C(season)[T.winter]": -1.67050210395471, "C(hour)[T.8]:C(season)[T.winter]": -1.2847039750420421, "C(hour)[T.9]:C(season)[T.winter]": -0.016418842868881844, "C(hour)[T.10]:C(season)[T.winter]": 0.18519186506793917, "C(hour)[T.11]:C(season)[T.winter]": 0.16123794301554883, "C(hour)[T.12]:C(season)[T.winter]": 0.017024204637017704, "C(hour)[T.13]:C(season)[T.winter]": -0.2140506764658454, "C(hour)[T.14]:C(season)[T.winter]": -0.3363493248424303, "C(hour)[T.15]:C(season)[T.winter]": -0.46770245586803283, "C(hour)[T.16]:C(season)[T.winter]": -0.30486796667936455, "C(hour)[T.17]:C(season)[T.winter]": -0.04776774171350917, "C(hour)[T.18]:C(season)[T.winter]": 0.28365469661645104, "C(hour)[T.19]:C(season)[T.winter]": 0.28347666937974375, "C(hour)[T.20]:C(season)[T.winter]": 0.25305948479585894, "C(hour)[T.21]:C(season)[T.winter]": 0.1738433808448292, "C(hour)[T.22]:C(season)[T.winter]": 0.02186674957714399, "C(hour)[T.23]:C(season)[T.winter]": -0.010253753752065997, "temperature_2m": 0.9757162199784442, "relative_humidity_2m": 0.0089244377668522, "precipitation": -0.06589702988841874, "surface_pressure": -0.017343103730264594, "cloud_cover": 0.0029725056829716288, "wind_speed_10m": 0.03043323028482577, "wind_sin": 0.10191479627717911, "wind_cos": -0.1395015042938915, "shortwave_radiation": 0.0009118952976748415, "snowfall": -0.27879879830575305, "cloud_cover:daylight": -0.005965670288732305, "daylight": 1.047323940999037}, "metrics": {"persistence": 1.3399307383449504, "m1": 1.3372058103949134, "m2": 0.9320803043428593, "r2_m2": 0.516115000950494, "final": 0.8000233055956535, "r2_change": 0.6435153994075479}, "profile": {"winter": [-0.064, -0.357, -0.216, -0.108, -0.046, -0.01, -0.048, 0.177, 1.215, 1.689, 1.424, 1.002, 0.541, -0.022, -0.432, -0.818, -1.123, -1.003, -0.724, -0.465, -0.325, -0.222, -0.194, 0.013], "spring": [-0.147, -0.294, -0.153, -0.11, -0.015, 0.589, 1.966, 2.172, 1.144, 0.872, 0.651, 0.526, 0.215, 0.027, -0.117, -0.344, -0.684, -0.985, -1.443, -1.371, -0.9, -0.689, -0.506, -0.228], "summer": [-0.562, -0.405, -0.266, -0.219, 0.006, 1.646, 3.831, 2.338, 0.704, 0.589, 0.459, 0.266, 0.278, 0.057, 0.003, -0.38, -0.527, -0.837, -1.095, -1.915, -1.372, -1.132, -0.892, -0.519], "autumn": [-0.235, -0.305, -0.136, -0.083, -0.076, -0.064, 0.833, 2.224, 2.309, 1.395, 0.912, 0.545, 0.222, -0.085, -0.396, -0.714, -1.153, -1.256, -1.134, -0.944, -0.827, -0.611, -0.412, -0.152]}, "typical": {"winter": {"0": {"temperature_2m": -3.8, "relative_humidity_2m": 56.0, "cloud_cover": 65.0, "shortwave_radiation": 0.0, "wind_speed_10m": 8.6, "wind_direction_10m": 163.0, "surface_pressure": 925.3}, "1": {"temperature_2m": -3.5, "relative_humidity_2m": 56.0, "cloud_cover": 65.0, "shortwave_radiation": 0.0, "wind_speed_10m": 8.7, "wind_direction_10m": 162.0, "surface_pressure": 925.1}, "2": {"temperature_2m": -3.7, "relative_humidity_2m": 57.0, "cloud_cover": 60.0, "shortwave_radiation": 0.0, "wind_speed_10m": 8.8, "wind_direction_10m": 162.0, "surface_pressure": 925.0}, "3": {"temperature_2m": -3.9, "relative_humidity_2m": 57.0, "cloud_cover": 66.0, "shortwave_radiation": 0.0, "wind_speed_10m": 9.7, "wind_direction_10m": 164.0, "surface_pressure": 925.1}, "4": {"temperature_2m": -3.95, "relative_humidity_2m": 57.0, "cloud_cover": 70.0, "shortwave_radiation": 0.0, "wind_speed_10m": 9.45, "wind_direction_10m": 163.0, "surface_pressure": 924.9}, "5": {"temperature_2m": -4.1, "relative_humidity_2m": 56.0, "cloud_cover": 77.0, "shortwave_radiation": 0.0, "wind_speed_10m": 9.0, "wind_direction_10m": 163.0, "surface_pressure": 925.1}, "6": {"temperature_2m": -4.1, "relative_humidity_2m": 56.0, "cloud_cover": 76.0, "shortwave_radiation": 0.0, "wind_speed_10m": 8.9, "wind_direction_10m": 162.0, "surface_pressure": 925.3}, "7": {"temperature_2m": -4.4, "relative_humidity_2m": 56.0, "cloud_cover": 72.0, "shortwave_radiation": 0.0, "wind_speed_10m": 8.8, "wind_direction_10m": 162.0, "surface_pressure": 925.4}, "8": {"temperature_2m": -4.4, "relative_humidity_2m": 56.0, "cloud_cover": 71.0, "shortwave_radiation": 22.0, "wind_speed_10m": 8.7, "wind_direction_10m": 163.0, "surface_pressure": 925.6}, "9": {"temperature_2m": -3.1, "relative_humidity_2m": 55.0, "cloud_cover": 73.0, "shortwave_radiation": 143.0, "wind_speed_10m": 7.6, "wind_direction_10m": 162.0, "surface_pressure": 926.1}, "10": {"temperature_2m": -1.3, "relative_humidity_2m": 55.0, "cloud_cover": 66.0, "shortwave_radiation": 281.0, "wind_speed_10m": 6.2, "wind_direction_10m": 163.0, "surface_pressure": 926.6}, "11": {"temperature_2m": -0.2, "relative_humidity_2m": 54.0, "cloud_cover": 66.0, "shortwave_radiation": 381.0, "wind_speed_10m": 4.6, "wind_direction_10m": 163.0, "surface_pressure": 926.6}, "12": {"temperature_2m": 1.1, "relative_humidity_2m": 56.0, "cloud_cover": 62.0, "shortwave_radiation": 438.0, "wind_speed_10m": 3.7, "wind_direction_10m": 165.0, "surface_pressure": 926.7}, "13": {"temperature_2m": 1.9, "relative_humidity_2m": 54.0, "cloud_cover": 59.0, "shortwave_radiation": 425.0, "wind_speed_10m": 3.6, "wind_direction_10m": 165.0, "surface_pressure": 926.6}, "14": {"temperature_2m": 1.9, "relative_humidity_2m": 56.0, "cloud_cover": 49.0, "shortwave_radiation": 363.0, "wind_speed_10m": 3.6, "wind_direction_10m": 166.0, "surface_pressure": 926.2}, "15": {"temperature_2m": 1.4, "relative_humidity_2m": 56.0, "cloud_cover": 63.0, "shortwave_radiation": 252.0, "wind_speed_10m": 4.3, "wind_direction_10m": 166.0, "surface_pressure": 926.5}, "16": {"temperature_2m": 0.4, "relative_humidity_2m": 58.0, "cloud_cover": 61.0, "shortwave_radiation": 117.0, "wind_speed_10m": 4.7, "wind_direction_10m": 169.0, "surface_pressure": 926.5}, "17": {"temperature_2m": -0.9, "relative_humidity_2m": 58.0, "cloud_cover": 63.0, "shortwave_radiation": 16.0, "wind_speed_10m": 5.7, "wind_direction_10m": 167.0, "surface_pressure": 926.5}, "18": {"temperature_2m": -2.1, "relative_humidity_2m": 58.0, "cloud_cover": 65.0, "shortwave_radiation": 0.0, "wind_speed_10m": 6.9, "wind_direction_10m": 164.0, "surface_pressure": 926.8}, "19": {"temperature_2m": -2.5, "relative_humidity_2m": 58.0, "cloud_cover": 67.0, "shortwave_radiation": 0.0, "wind_speed_10m": 7.4, "wind_direction_10m": 165.0, "surface_pressure": 926.3}, "20": {"temperature_2m": -2.9, "relative_humidity_2m": 58.0, "cloud_cover": 70.0, "shortwave_radiation": 0.0, "wind_speed_10m": 7.9, "wind_direction_10m": 164.0, "surface_pressure": 926.0}, "21": {"temperature_2m": -3.5, "relative_humidity_2m": 57.0, "cloud_cover": 63.0, "shortwave_radiation": 0.0, "wind_speed_10m": 8.3, "wind_direction_10m": 164.0, "surface_pressure": 926.0}, "22": {"temperature_2m": -3.6, "relative_humidity_2m": 57.0, "cloud_cover": 69.0, "shortwave_radiation": 0.0, "wind_speed_10m": 8.3, "wind_direction_10m": 163.0, "surface_pressure": 925.5}, "23": {"temperature_2m": -3.7, "relative_humidity_2m": 56.0, "cloud_cover": 74.0, "shortwave_radiation": 0.0, "wind_speed_10m": 8.5, "wind_direction_10m": 163.0, "surface_pressure": 925.2}}, "spring": {"0": {"temperature_2m": 7.05, "relative_humidity_2m": 73.0, "cloud_cover": 58.0, "shortwave_radiation": 0.0, "wind_speed_10m": 6.1, "wind_direction_10m": 165.0, "surface_pressure": 921.45}, "1": {"temperature_2m": 6.699999999999999, "relative_humidity_2m": 72.0, "cloud_cover": 54.0, "shortwave_radiation": 0.0, "wind_speed_10m": 6.2, "wind_direction_10m": 164.0, "surface_pressure": 921.2}, "2": {"temperature_2m": 6.35, "relative_humidity_2m": 72.0, "cloud_cover": 50.0, "shortwave_radiation": 0.0, "wind_speed_10m": 6.5, "wind_direction_10m": 164.0, "surface_pressure": 920.95}, "3": {"temperature_2m": 5.9, "relative_humidity_2m": 71.0, "cloud_cover": 59.0, "shortwave_radiation": 0.0, "wind_speed_10m": 6.3, "wind_direction_10m": 164.5, "surface_pressure": 920.8499999999999}, "4": {"temperature_2m": 6.0, "relative_humidity_2m": 70.0, "cloud_cover": 57.0, "shortwave_radiation": 0.0, "wind_speed_10m": 6.65, "wind_direction_10m": 164.0, "surface_pressure": 920.6500000000001}, "5": {"temperature_2m": 5.75, "relative_humidity_2m": 68.5, "cloud_cover": 50.5, "shortwave_radiation": 0.0, "wind_speed_10m": 6.6, "wind_direction_10m": 164.5, "surface_pressure": 920.8}, "6": {"temperature_2m": 6.3, "relative_humidity_2m": 71.0, "cloud_cover": 47.0, "shortwave_radiation": 19.5, "wind_speed_10m": 6.75, "wind_direction_10m": 163.5, "surface_pressure": 921.3}, "7": {"temperature_2m": 8.1, "relative_humidity_2m": 69.0, "cloud_cover": 50.0, "shortwave_radiation": 134.0, "wind_speed_10m": 5.85, "wind_direction_10m": 165.5, "surface_pressure": 922.3}, "8": {"temperature_2m": 10.7, "relative_humidity_2m": 58.0, "cloud_cover": 51.5, "shortwave_radiation": 293.0, "wind_speed_10m": 4.6, "wind_direction_10m": 175.5, "surface_pressure": 923.0}, "9": {"temperature_2m": 11.55, "relative_humidity_2m": 57.0, "cloud_cover": 55.0, "shortwave_radiation": 480.0, "wind_speed_10m": 4.3, "wind_direction_10m": 225.0, "surface_pressure": 923.4}, "10": {"temperature_2m": 12.45, "relative_humidity_2m": 56.0, "cloud_cover": 60.0, "shortwave_radiation": 625.0, "wind_speed_10m": 4.8, "wind_direction_10m": 274.0, "surface_pressure": 923.5}, "11": {"temperature_2m": 13.25, "relative_humidity_2m": 56.0, "cloud_cover": 64.0, "shortwave_radiation": 734.5, "wind_speed_10m": 5.4, "wind_direction_10m": 291.0, "surface_pressure": 923.55}, "12": {"temperature_2m": 14.3, "relative_humidity_2m": 58.0, "cloud_cover": 70.5, "shortwave_radiation": 796.0, "wind_speed_10m": 5.55, "wind_direction_10m": 300.0, "surface_pressure": 923.6}, "13": {"temperature_2m": 14.3, "relative_humidity_2m": 58.0, "cloud_cover": 68.5, "shortwave_radiation": 749.5, "wind_speed_10m": 5.55, "wind_direction_10m": 304.5, "surface_pressure": 923.3499999999999}, "14": {"temperature_2m": 14.2, "relative_humidity_2m": 59.0, "cloud_cover": 69.5, "shortwave_radiation": 682.5, "wind_speed_10m": 5.5, "wind_direction_10m": 300.0, "surface_pressure": 923.2}, "15": {"temperature_2m": 14.15, "relative_humidity_2m": 60.0, "cloud_cover": 80.0, "shortwave_radiation": 541.0, "wind_speed_10m": 5.5, "wind_direction_10m": 292.0, "surface_pressure": 923.0}, "16": {"temperature_2m": 13.65, "relative_humidity_2m": 62.5, "cloud_cover": 81.5, "shortwave_radiation": 389.0, "wind_speed_10m": 4.4, "wind_direction_10m": 270.0, "surface_pressure": 923.0}, "17": {"temperature_2m": 12.850000000000001, "relative_humidity_2m": 66.0, "cloud_cover": 83.0, "shortwave_radiation": 228.0, "wind_speed_10m": 3.8, "wind_direction_10m": 237.5, "surface_pressure": 923.1}, "18": {"temperature_2m": 12.05, "relative_humidity_2m": 71.0, "cloud_cover": 79.0, "shortwave_radiation": 85.0, "wind_speed_10m": 4.25, "wind_direction_10m": 188.0, "surface_pressure": 923.0}, "19": {"temperature_2m": 10.5, "relative_humidity_2m": 75.0, "cloud_cover": 78.5, "shortwave_radiation": 7.0, "wind_speed_10m": 5.1, "wind_direction_10m": 175.5, "surface_pressure": 922.8}, "20": {"temperature_2m": 9.05, "relative_humidity_2m": 75.0, "cloud_cover": 77.5, "shortwave_radiation": 0.0, "wind_speed_10m": 5.2, "wind_direction_10m": 167.5, "surface_pressure": 922.7}, "21": {"temperature_2m": 8.6, "relative_humidity_2m": 76.0, "cloud_cover": 75.0, "shortwave_radiation": 0.0, "wind_speed_10m": 5.4, "wind_direction_10m": 167.0, "surface_pressure": 922.3499999999999}, "22": {"temperature_2m": 7.75, "relative_humidity_2m": 75.0, "cloud_cover": 72.0, "shortwave_radiation": 0.0, "wind_speed_10m": 5.9, "wind_direction_10m": 167.0, "surface_pressure": 921.8499999999999}, "23": {"temperature_2m": 7.4, "relative_humidity_2m": 75.0, "cloud_cover": 62.0, "shortwave_radiation": 0.0, "wind_speed_10m": 6.2, "wind_direction_10m": 165.0, "surface_pressure": 921.7}}, "summer": {"0": {"temperature_2m": 17.5, "relative_humidity_2m": 70.5, "cloud_cover": 37.5, "shortwave_radiation": 0.0, "wind_speed_10m": 5.4, "wind_direction_10m": 166.0, "surface_pressure": 917.65}, "1": {"temperature_2m": 16.8, "relative_humidity_2m": 71.0, "cloud_cover": 36.0, "shortwave_radiation": 0.0, "wind_speed_10m": 5.5, "wind_direction_10m": 165.0, "surface_pressure": 917.5}, "2": {"temperature_2m": 16.5, "relative_humidity_2m": 72.0, "cloud_cover": 34.0, "shortwave_radiation": 0.0, "wind_speed_10m": 5.5, "wind_direction_10m": 164.0, "surface_pressure": 917.05}, "3": {"temperature_2m": 16.25, "relative_humidity_2m": 72.5, "cloud_cover": 44.0, "shortwave_radiation": 0.0, "wind_speed_10m": 5.95, "wind_direction_10m": 164.0, "surface_pressure": 916.8}, "4": {"temperature_2m": 16.0, "relative_humidity_2m": 72.0, "cloud_cover": 43.0, "shortwave_radiation": 0.0, "wind_speed_10m": 6.6, "wind_direction_10m": 162.0, "surface_pressure": 917.0}, "5": {"temperature_2m": 16.0, "relative_humidity_2m": 72.0, "cloud_cover": 43.0, "shortwave_radiation": 6.0, "wind_speed_10m": 6.5, "wind_direction_10m": 162.0, "surface_pressure": 917.05}, "6": {"temperature_2m": 17.9, "relative_humidity_2m": 74.0, "cloud_cover": 40.0, "shortwave_radiation": 83.0, "wind_speed_10m": 6.6, "wind_direction_10m": 163.0, "surface_pressure": 917.9}, "7": {"temperature_2m": 21.6, "relative_humidity_2m": 67.0, "cloud_cover": 31.0, "shortwave_radiation": 231.5, "wind_speed_10m": 4.9, "wind_direction_10m": 171.5, "surface_pressure": 919.25}, "8": {"temperature_2m": 24.15, "relative_humidity_2m": 49.0, "cloud_cover": 25.0, "shortwave_radiation": 402.0, "wind_speed_10m": 3.4, "wind_direction_10m": 285.0, "surface_pressure": 920.0}, "9": {"temperature_2m": 24.7, "relative_humidity_2m": 48.0, "cloud_cover": 28.0, "shortwave_radiation": 567.5, "wind_speed_10m": 5.25, "wind_direction_10m": 312.0, "surface_pressure": 920.0}, "10": {"temperature_2m": 25.2, "relative_humidity_2m": 48.0, "cloud_cover": 35.0, "shortwave_radiation": 690.0, "wind_speed_10m": 6.4, "wind_direction_10m": 315.0, "surface_pressure": 920.1}, "11": {"temperature_2m": 25.65, "relative_humidity_2m": 48.0, "cloud_cover": 39.0, "shortwave_radiation": 745.0, "wind_speed_10m": 7.0, "wind_direction_10m": 317.0, "surface_pressure": 920.2}, "12": {"temperature_2m": 25.85, "relative_humidity_2m": 50.0, "cloud_cover": 43.0, "shortwave_radiation": 725.0, "wind_speed_10m": 7.1, "wind_direction_10m": 315.0, "surface_pressure": 919.8}, "13": {"temperature_2m": 26.15, "relative_humidity_2m": 48.0, "cloud_cover": 47.0, "shortwave_radiation": 700.5, "wind_speed_10m": 7.1, "wind_direction_10m": 314.0, "surface_pressure": 919.75}, "14": {"temperature_2m": 25.95, "relative_humidity_2m": 48.0, "cloud_cover": 56.0, "shortwave_radiation": 652.5, "wind_speed_10m": 6.9, "wind_direction_10m": 306.0, "surface_pressure": 919.7}, "15": {"temperature_2m": 25.9, "relative_humidity_2m": 46.5, "cloud_cover": 70.0, "shortwave_radiation": 546.5, "wind_speed_10m": 6.65, "wind_direction_10m": 311.0, "surface_pressure": 919.1}, "16": {"temperature_2m": 25.75, "relative_humidity_2m": 47.0, "cloud_cover": 68.0, "shortwave_radiation": 431.0, "wind_speed_10m": 5.75, "wind_direction_10m": 282.5, "surface_pressure": 919.2}, "17": {"temperature_2m": 25.3, "relative_humidity_2m": 49.5, "cloud_cover": 70.0, "shortwave_radiation": 293.0, "wind_speed_10m": 4.65, "wind_direction_10m": 270.0, "surface_pressure": 919.4}, "18": {"temperature_2m": 24.4, "relative_humidity_2m": 58.0, "cloud_cover": 68.5, "shortwave_radiation": 160.0, "wind_speed_10m": 3.2, "wind_direction_10m": 237.0, "surface_pressure": 919.7}, "19": {"temperature_2m": 23.1, "relative_humidity_2m": 63.0, "cloud_cover": 66.5, "shortwave_radiation": 57.5, "wind_speed_10m": 4.2, "wind_direction_10m": 180.0, "surface_pressure": 919.3}, "20": {"temperature_2m": 21.35, "relative_humidity_2m": 67.0, "cloud_cover": 65.0, "shortwave_radiation": 3.0, "wind_speed_10m": 5.0, "wind_direction_10m": 171.0, "surface_pressure": 919.2}, "21": {"temperature_2m": 20.2, "relative_humidity_2m": 68.0, "cloud_cover": 57.0, "shortwave_radiation": 0.0, "wind_speed_10m": 5.1, "wind_direction_10m": 168.0, "surface_pressure": 919.0}, "22": {"temperature_2m": 19.15, "relative_humidity_2m": 70.0, "cloud_cover": 51.5, "shortwave_radiation": 0.0, "wind_speed_10m": 5.2, "wind_direction_10m": 167.0, "surface_pressure": 918.55}, "23": {"temperature_2m": 18.1, "relative_humidity_2m": 71.0, "cloud_cover": 42.0, "shortwave_radiation": 0.0, "wind_speed_10m": 5.4, "wind_direction_10m": 166.0, "surface_pressure": 918.1}}, "autumn": {"0": {"temperature_2m": 8.3, "relative_humidity_2m": 75.0, "cloud_cover": 46.5, "shortwave_radiation": 0.0, "wind_speed_10m": 5.0, "wind_direction_10m": 161.0, "surface_pressure": 923.1}, "1": {"temperature_2m": 8.05, "relative_humidity_2m": 75.0, "cloud_cover": 45.5, "shortwave_radiation": 0.0, "wind_speed_10m": 5.3, "wind_direction_10m": 161.0, "surface_pressure": 922.95}, "2": {"temperature_2m": 7.85, "relative_humidity_2m": 76.5, "cloud_cover": 47.5, "shortwave_radiation": 0.0, "wind_speed_10m": 5.5, "wind_direction_10m": 161.0, "surface_pressure": 922.55}, "3": {"temperature_2m": 7.7, "relative_humidity_2m": 76.5, "cloud_cover": 49.5, "shortwave_radiation": 0.0, "wind_speed_10m": 5.4, "wind_direction_10m": 162.0, "surface_pressure": 922.7}, "4": {"temperature_2m": 7.4, "relative_humidity_2m": 75.0, "cloud_cover": 47.5, "shortwave_radiation": 0.0, "wind_speed_10m": 5.6, "wind_direction_10m": 163.0, "surface_pressure": 922.4}, "5": {"temperature_2m": 7.35, "relative_humidity_2m": 74.0, "cloud_cover": 45.0, "shortwave_radiation": 0.0, "wind_speed_10m": 5.5, "wind_direction_10m": 162.0, "surface_pressure": 922.8}, "6": {"temperature_2m": 7.3, "relative_humidity_2m": 74.0, "cloud_cover": 45.0, "shortwave_radiation": 0.0, "wind_speed_10m": 5.2, "wind_direction_10m": 162.0, "surface_pressure": 923.2}, "7": {"temperature_2m": 8.0, "relative_humidity_2m": 74.0, "cloud_cover": 43.0, "shortwave_radiation": 23.0, "wind_speed_10m": 5.5, "wind_direction_10m": 162.5, "surface_pressure": 923.5}, "8": {"temperature_2m": 10.7, "relative_humidity_2m": 72.0, "cloud_cover": 41.5, "shortwave_radiation": 119.0, "wind_speed_10m": 4.8, "wind_direction_10m": 164.5, "surface_pressure": 924.55}, "9": {"temperature_2m": 12.8, "relative_humidity_2m": 66.0, "cloud_cover": 39.0, "shortwave_radiation": 263.5, "wind_speed_10m": 3.95, "wind_direction_10m": 183.5, "surface_pressure": 925.3}, "10": {"temperature_2m": 14.05, "relative_humidity_2m": 63.0, "cloud_cover": 42.5, "shortwave_radiation": 386.0, "wind_speed_10m": 4.2, "wind_direction_10m": 247.5, "surface_pressure": 925.75}, "11": {"temperature_2m": 14.649999999999999, "relative_humidity_2m": 60.0, "cloud_cover": 36.0, "shortwave_radiation": 478.5, "wind_speed_10m": 4.65, "wind_direction_10m": 294.0, "surface_pressure": 925.9}, "12": {"temperature_2m": 15.45, "relative_humidity_2m": 60.0, "cloud_cover": 44.0, "shortwave_radiation": 510.0, "wind_speed_10m": 5.05, "wind_direction_10m": 302.0, "surface_pressure": 925.8499999999999}, "13": {"temperature_2m": 15.6, "relative_humidity_2m": 60.0, "cloud_cover": 44.0, "shortwave_radiation": 471.5, "wind_speed_10m": 5.1, "wind_direction_10m": 301.0, "surface_pressure": 925.8}, "14": {"temperature_2m": 15.55, "relative_humidity_2m": 60.0, "cloud_cover": 54.0, "shortwave_radiation": 399.5, "wind_speed_10m": 5.0, "wind_direction_10m": 307.0, "surface_pressure": 925.6500000000001}, "15": {"temperature_2m": 15.25, "relative_humidity_2m": 61.0, "cloud_cover": 63.5, "shortwave_radiation": 277.0, "wind_speed_10m": 4.45, "wind_direction_10m": 285.0, "surface_pressure": 925.5}, "16": {"temperature_2m": 14.649999999999999, "relative_humidity_2m": 63.0, "cloud_cover": 54.0, "shortwave_radiation": 139.0, "wind_speed_10m": 4.05, "wind_direction_10m": 165.0, "surface_pressure": 925.5}, "17": {"temperature_2m": 12.899999999999999, "relative_humidity_2m": 66.5, "cloud_cover": 51.0, "shortwave_radiation": 37.5, "wind_speed_10m": 4.05, "wind_direction_10m": 162.0, "surface_pressure": 925.4}, "18": {"temperature_2m": 11.850000000000001, "relative_humidity_2m": 71.0, "cloud_cover": 57.0, "shortwave_radiation": 0.0, "wind_speed_10m": 4.0, "wind_direction_10m": 160.0, "surface_pressure": 925.45}, "19": {"temperature_2m": 10.75, "relative_humidity_2m": 72.0, "cloud_cover": 53.0, "shortwave_radiation": 0.0, "wind_speed_10m": 4.3, "wind_direction_10m": 161.0, "surface_pressure": 925.3499999999999}, "20": {"temperature_2m": 9.8, "relative_humidity_2m": 74.0, "cloud_cover": 53.5, "shortwave_radiation": 0.0, "wind_speed_10m": 4.3, "wind_direction_10m": 161.0, "surface_pressure": 925.05}, "21": {"temperature_2m": 9.2, "relative_humidity_2m": 76.0, "cloud_cover": 54.5, "shortwave_radiation": 0.0, "wind_speed_10m": 4.5, "wind_direction_10m": 160.0, "surface_pressure": 924.6}, "22": {"temperature_2m": 8.6, "relative_humidity_2m": 78.0, "cloud_cover": 49.5, "shortwave_radiation": 0.0, "wind_speed_10m": 4.6, "wind_direction_10m": 160.5, "surface_pressure": 924.2}, "23": {"temperature_2m": 8.25, "relative_humidity_2m": 78.0, "cloud_cover": 53.0, "shortwave_radiation": 0.0, "wind_speed_10m": 4.8, "wind_direction_10m": 160.0, "surface_pressure": 923.6500000000001}}}, "era5": {"era5": [16.7, 16.7, 22.6, 22.0, 21.6, 25.2, 25.0, 24.8, 26.7, 26.6, 25.8, 25.9, 26.0, 26.2, 22.6, 21.7, 21.4, 18.1, 18.0, 18.4, 16.9, 17.1, 16.3, 16.5, 16.7, 17.6, 24.9, 24.6, 24.2, 27.7, 27.4, 27.3, 29.1, 29.1, 29.4, 29.4, 29.4, 29.4, 25.8, 24.1, 23.1, 19.4, 19.8, 20.2, 18.4, 18.9, 18.4, 18.5, 18.4, 19.7, 27.3, 27.3, 26.6, 30.2, 30.6, 30.4, 32.4, 32.2, 32.5, 32.4, 32.2, 32.2, 28.6, 24.9, 25.6, 22.3, 22.1, 22.1, 20.2, 20.3, 19.6, 19.8], "era5_seamless": [14.6, 17.8, 20.5, 21.6, 22.3, 23.4, 23.9, 23.9, 24.0, 24.1, 24.4, 24.3, 23.8, 23.3, 22.3, 19.2, 17.1, 15.8, 15.0, 15.3, 14.3, 13.8, 13.6, 13.6, 13.8, 16.0, 20.1, 23.3, 24.3, 25.2, 25.9, 26.4, 26.9, 27.1, 27.2, 27.0, 26.6, 25.8, 25.0, 21.4, 20.0, 19.4, 18.2, 18.1, 16.1, 14.8, 14.2, 14.1, 14.3, 16.6, 23.6, 25.8, 26.6, 27.5, 28.4, 29.2, 29.7, 30.0, 30.2, 30.0, 29.5, 28.6, 27.8, 23.6, 21.2, 19.7, 18.8, 18.3, 17.8, 17.4, 17.0, 16.7], "time": ["10 Jul 05:00", "10 Jul 06:00", "10 Jul 07:00", "10 Jul 08:00", "10 Jul 09:00", "10 Jul 10:00", "10 Jul 11:00", "10 Jul 12:00", "10 Jul 13:00", "10 Jul 14:00", "10 Jul 15:00", "10 Jul 16:00", "10 Jul 17:00", "10 Jul 18:00", "10 Jul 19:00", "10 Jul 20:00", "10 Jul 21:00", "10 Jul 22:00", "10 Jul 23:00", "11 Jul 00:00", "11 Jul 01:00", "11 Jul 02:00", "11 Jul 03:00", "11 Jul 04:00", "11 Jul 05:00", "11 Jul 06:00", "11 Jul 07:00", "11 Jul 08:00", "11 Jul 09:00", "11 Jul 10:00", "11 Jul 11:00", "11 Jul 12:00", "11 Jul 13:00", "11 Jul 14:00", "11 Jul 15:00", "11 Jul 16:00", "11 Jul 17:00", "11 Jul 18:00", "11 Jul 19:00", "11 Jul 20:00", "11 Jul 21:00", "11 Jul 22:00", "11 Jul 23:00", "12 Jul 00:00", "12 Jul 01:00", "12 Jul 02:00", "12 Jul 03:00", "12 Jul 04:00", "12 Jul 05:00", "12 Jul 06:00", "12 Jul 07:00", "12 Jul 08:00", "12 Jul 09:00", "12 Jul 10:00", "12 Jul 11:00", "12 Jul 12:00", "12 Jul 13:00", "12 Jul 14:00", "12 Jul 15:00", "12 Jul 16:00", "12 Jul 17:00", "12 Jul 18:00", "12 Jul 19:00", "12 Jul 20:00", "12 Jul 21:00", "12 Jul 22:00", "12 Jul 23:00", "13 Jul 00:00", "13 Jul 01:00", "13 Jul 02:00", "13 Jul 03:00", "13 Jul 04:00"]}, "week": {"time": ["Mon 07 Apr 00:00", "Mon 07 Apr 01:00", "Mon 07 Apr 02:00", "Mon 07 Apr 03:00", "Mon 07 Apr 04:00", "Mon 07 Apr 05:00", "Mon 07 Apr 06:00", "Mon 07 Apr 07:00", "Mon 07 Apr 08:00", "Mon 07 Apr 09:00", "Mon 07 Apr 10:00", "Mon 07 Apr 11:00", "Mon 07 Apr 12:00", "Mon 07 Apr 13:00", "Mon 07 Apr 14:00", "Mon 07 Apr 15:00", "Mon 07 Apr 16:00", "Mon 07 Apr 17:00", "Mon 07 Apr 18:00", "Mon 07 Apr 19:00", "Mon 07 Apr 20:00", "Mon 07 Apr 21:00", "Mon 07 Apr 22:00", "Mon 07 Apr 23:00", "Tue 08 Apr 00:00", "Tue 08 Apr 01:00", "Tue 08 Apr 02:00", "Tue 08 Apr 03:00", "Tue 08 Apr 04:00", "Tue 08 Apr 05:00", "Tue 08 Apr 06:00", "Tue 08 Apr 07:00", "Tue 08 Apr 08:00", "Tue 08 Apr 09:00", "Tue 08 Apr 10:00", "Tue 08 Apr 11:00", "Tue 08 Apr 12:00", "Tue 08 Apr 13:00", "Tue 08 Apr 14:00", "Tue 08 Apr 15:00", "Tue 08 Apr 16:00", "Tue 08 Apr 17:00", "Tue 08 Apr 18:00", "Tue 08 Apr 19:00", "Tue 08 Apr 20:00", "Tue 08 Apr 21:00", "Tue 08 Apr 22:00", "Tue 08 Apr 23:00", "Wed 09 Apr 00:00", "Wed 09 Apr 01:00", "Wed 09 Apr 02:00", "Wed 09 Apr 03:00", "Wed 09 Apr 04:00", "Wed 09 Apr 05:00", "Wed 09 Apr 06:00", "Wed 09 Apr 07:00", "Wed 09 Apr 08:00", "Wed 09 Apr 09:00", "Wed 09 Apr 10:00", "Wed 09 Apr 11:00", "Wed 09 Apr 12:00", "Wed 09 Apr 13:00", "Wed 09 Apr 14:00", "Wed 09 Apr 15:00", "Wed 09 Apr 16:00", "Wed 09 Apr 17:00", "Wed 09 Apr 18:00", "Wed 09 Apr 19:00", "Wed 09 Apr 20:00", "Wed 09 Apr 21:00", "Wed 09 Apr 22:00", "Wed 09 Apr 23:00", "Thu 10 Apr 00:00", "Thu 10 Apr 01:00", "Thu 10 Apr 02:00", "Thu 10 Apr 03:00", "Thu 10 Apr 04:00", "Thu 10 Apr 05:00", "Thu 10 Apr 06:00", "Thu 10 Apr 07:00", "Thu 10 Apr 08:00", "Thu 10 Apr 09:00", "Thu 10 Apr 10:00", "Thu 10 Apr 11:00", "Thu 10 Apr 12:00", "Thu 10 Apr 13:00", "Thu 10 Apr 14:00", "Thu 10 Apr 15:00", "Thu 10 Apr 16:00", "Thu 10 Apr 17:00", "Thu 10 Apr 18:00", "Thu 10 Apr 19:00", "Thu 10 Apr 20:00", "Thu 10 Apr 21:00", "Thu 10 Apr 22:00", "Thu 10 Apr 23:00", "Fri 11 Apr 00:00", "Fri 11 Apr 01:00", "Fri 11 Apr 02:00", "Fri 11 Apr 03:00", "Fri 11 Apr 04:00", "Fri 11 Apr 05:00", "Fri 11 Apr 06:00", "Fri 11 Apr 07:00", "Fri 11 Apr 08:00", "Fri 11 Apr 09:00", "Fri 11 Apr 10:00", "Fri 11 Apr 11:00", "Fri 11 Apr 12:00", "Fri 11 Apr 13:00", "Fri 11 Apr 14:00", "Fri 11 Apr 15:00", "Fri 11 Apr 16:00", "Fri 11 Apr 17:00", "Fri 11 Apr 18:00", "Fri 11 Apr 19:00", "Fri 11 Apr 20:00", "Fri 11 Apr 21:00", "Fri 11 Apr 22:00", "Fri 11 Apr 23:00", "Sat 12 Apr 00:00", "Sat 12 Apr 01:00", "Sat 12 Apr 02:00", "Sat 12 Apr 03:00", "Sat 12 Apr 04:00", "Sat 12 Apr 05:00", "Sat 12 Apr 06:00", "Sat 12 Apr 07:00", "Sat 12 Apr 08:00", "Sat 12 Apr 09:00", "Sat 12 Apr 10:00", "Sat 12 Apr 11:00", "Sat 12 Apr 12:00", "Sat 12 Apr 13:00", "Sat 12 Apr 14:00", "Sat 12 Apr 15:00", "Sat 12 Apr 16:00", "Sat 12 Apr 17:00", "Sat 12 Apr 18:00", "Sat 12 Apr 19:00", "Sat 12 Apr 20:00", "Sat 12 Apr 21:00", "Sat 12 Apr 22:00", "Sat 12 Apr 23:00", "Sun 13 Apr 00:00", "Sun 13 Apr 01:00", "Sun 13 Apr 02:00", "Sun 13 Apr 03:00", "Sun 13 Apr 04:00", "Sun 13 Apr 05:00", "Sun 13 Apr 06:00", "Sun 13 Apr 07:00", "Sun 13 Apr 08:00", "Sun 13 Apr 09:00", "Sun 13 Apr 10:00", "Sun 13 Apr 11:00", "Sun 13 Apr 12:00", "Sun 13 Apr 13:00", "Sun 13 Apr 14:00", "Sun 13 Apr 15:00", "Sun 13 Apr 16:00", "Sun 13 Apr 17:00", "Sun 13 Apr 18:00", "Sun 13 Apr 19:00", "Sun 13 Apr 20:00", "Sun 13 Apr 21:00", "Sun 13 Apr 22:00", "Sun 13 Apr 23:00"], "actual": [9.2, 9.4, 9.4, 9.7, 11.5, 10.8, 8.8, 8.8, 11.8, 14.8, 17.0, 18.6, 19.2, 19.7, 20.1, 20.0, 19.5, 18.3, 16.6, 13.1, 11.2, 9.4, 8.4, 8.0, 8.6, 9.0, 8.8, 8.7, 8.7, 8.4, 8.2, 10.3, 14.7, 16.9, 17.9, 18.5, 18.6, 18.2, 18.8, 18.9, 18.3, 17.2, 16.5, 14.2, 11.6, 11.3, 10.6, 11.1, 7.8, 8.1, 7.9, 7.4, 7.1, 6.7, 6.3, 9.0, 13.0, 14.0, 14.7, 15.1, 16.2, 16.1, 16.2, 16.3, 16.1, 15.2, 14.1, 12.9, 12.9, 10.9, 9.7, 8.0, 7.9, 6.5, 5.9, 5.5, 5.0, 4.7, 4.9, 7.2, 12.0, 13.2, 14.2, 15.0, 16.0, 16.2, 16.3, 15.7, 15.5, 15.1, 14.1, 11.7, 9.4, 7.9, 6.9, 6.3, 5.9, 6.0, 5.8, 5.6, 5.2, 4.8, 5.3, 8.5, 14.6, 16.8, 18.2, 19.1, 20.1, 20.5, 20.4, 20.1, 19.8, 18.6, 16.7, 14.0, 12.6, 11.9, 11.1, 10.7, 10.9, 10.8, 10.3, 9.5, 8.9, 8.6, 9.2, 12.1, 17.3, 19.7, 20.8, 21.4, 20.8, 21.2, 21.6, 20.5, 20.7, 20.4, 18.9, 16.1, 13.9, 11.2, 10.2, 9.6, 9.3, 9.0, 8.7, 8.4, 8.1, 7.8, 8.1, 11.9, 18.2, 21.3, 22.4, 23.3, 24.2, 24.8, 24.9, 24.7, 24.2, 23.7, 21.7, 19.9, 18.8, 17.8, 16.1, 15.2], "pred": [8.55, 8.99, 9.02, 9.15, 9.47, 11.32, 11.05, 10.74, 10.93, 12.92, 15.74, 17.57, 19.03, 19.43, 19.74, 20.04, 19.34, 18.72, 17.24, 15.03, 11.65, 10.3, 8.98, 8.07, 7.92, 8.56, 8.77, 8.69, 8.72, 8.73, 8.72, 10.43, 12.71, 16.14, 17.72, 18.55, 18.95, 18.66, 18.11, 18.66, 18.36, 17.46, 15.95, 14.86, 13.08, 10.53, 10.59, 10.08, 10.77, 7.64, 7.77, 7.77, 7.33, 7.23, 7.08, 8.45, 11.11, 13.98, 14.61, 14.93, 15.27, 16.23, 15.88, 15.84, 15.91, 15.36, 14.08, 12.57, 11.52, 11.89, 10.13, 9.11, 7.69, 7.61, 6.15, 5.73, 5.47, 5.17, 5.15, 7.11, 9.45, 13.09, 13.57, 14.53, 15.34, 16.12, 16.1, 16.11, 15.23, 14.74, 14.03, 12.8, 10.72, 8.4, 7.15, 6.36, 6.05, 5.79, 5.74, 5.67, 5.52, 5.21, 5.19, 7.68, 11.01, 16.01, 17.68, 18.87, 19.74, 20.45, 20.72, 20.52, 19.91, 19.19, 17.77, 15.49, 13.13, 11.66, 11.35, 10.75, 10.54, 10.72, 10.45, 10.11, 9.32, 8.82, 8.94, 11.65, 14.66, 18.79, 20.68, 21.26, 21.69, 20.73, 21.34, 21.56, 20.01, 20.24, 19.64, 17.69, 15.03, 12.67, 10.39, 9.61, 9.32, 9.08, 8.65, 8.49, 8.17, 8.02, 8.12, 10.56, 14.49, 19.71, 22.16, 22.77, 23.64, 24.24, 24.65, 24.64, 24.15, 23.27, 22.49, 20.1, 18.36, 17.65, 16.94, 15.49]}, "effects": {"temp": {"est": 0.9757162199784442, "lo": 0.9725294235471315, "hi": 0.9789030164097569, "p": 0.0}, "sun": {"est": 0.09118952976748415, "lo": 0.06895924835674817, "hi": 0.11341981117822013, "p": 8.994632839973667e-16}, "hum": {"est": 0.089244377668522, "lo": 0.0758583904925823, "hi": 0.1026303648444617, "p": 5.0777456505609984e-39}, "rain": {"est": -0.06589702988841874, "lo": -0.12833138298243174, "hi": -0.0034626767944057266, "p": 0.03857746723320185}, "snow": {"est": -0.27879879830575305, "lo": -0.6927545069003546, "hi": 0.13515691028884846, "p": 0.1868236715446817}, "wind": {"est": 0.15216615142412884, "lo": 0.12275027466924804, "hi": 0.18158202817900967, "p": 3.71832568792727e-24}, "pres": {"est": -0.017343103730264594, "lo": -0.020592484866853927, "hi": -0.014093722593675261, "p": 1.3043631349888432e-25}, "cloud_night": {"est": 0.14862528414858145, "lo": 0.122561339407742, "hi": 0.17468922888942087, "p": 5.322468136597355e-29}, "cloud_day": {"est": -0.1496582302880338, "lo": -0.18827146510534631, "hi": -0.11104499547072129, "p": 3.0428971839597774e-14}}, "n_rows": 26303};
+const $ = s => document.querySelector(s);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (x, d=1) => (x>0?"+":x<0?"−":"") + Math.abs(x).toFixed(d);
+const SEAS = ["winter","spring","summer","autumn"], SCOL = ["--s1","--s2","--s3","--s4"];
+const cap = s => s[0].toUpperCase()+s.slice(1);
+const P = D.params, M = D.metrics;
+
+// header tiles
+$("#t-rows").textContent = D.n_rows.toLocaleString("en");
+$("#t-rmse").textContent = M.final.toFixed(2)+" °C";
+$("#t-cut").textContent = Math.round((1-M.final/M.persistence)*100)+" %";
+$("#t-r2").textContent = Math.round(M.r2_change*100)+" %";
+
+// ---------- model ----------
+function predict(x){
+  let y = P["Intercept"];
+  for (const v of ["temperature_2m","relative_humidity_2m","precipitation","surface_pressure","cloud_cover","wind_speed_10m","shortwave_radiation","snowfall"]) y += P[v]*x[v];
+  const r = x.wind_direction_10m*Math.PI/180;
+  y += P.wind_sin*Math.sin(r) + P.wind_cos*Math.cos(r);
+  const day = x.shortwave_radiation>0 ? 1 : 0;
+  y += P.daylight*day + P["cloud_cover:daylight"]*x.cloud_cover*day;
+  y += (P[`C(hour)[T.${x.hour}]`]||0) + (P[`C(season)[T.${x.season}]`]||0) + (P[`C(hour)[T.${x.hour}]:C(season)[T.${x.season}]`]||0);
+  return y;
+}
+const SL = [
+  ["temperature_2m","Current temperature","°C",-25,35,0.5],
+  ["shortwave_radiation","Sunshine (radiation)","W/m²",0,950,10],
+  ["cloud_cover","Cloud cover","%",0,100,5],
+  ["relative_humidity_2m","Humidity","%",10,100,1],
+  ["wind_speed_10m","Wind speed","km/h",0,40,1],
+  ["wind_direction_10m","Wind from","°",0,355,5],
+  ["precipitation","Rain","mm/h",0,5,0.1],
+  ["snowfall","Snow","cm/h",0,2,0.1],
+  ["surface_pressure","Pressure","hPa",895,945,1],
+];
+const state = {season:"spring", hour:10};
+$("#sliders").innerHTML = SL.map(([k,l,u,a,b,s])=>`<div class="field"><label for="${k}">${l} <output id="o-${k}"></output></label><input id="${k}" type="range" min="${a}" max="${b}" step="${s}"></div>`).join("");
+$("#season").innerHTML = SEAS.map(s=>`<button data-s="${s}">${cap(s)}</button>`).join("");
+function typical(){ const t = D.typical[state.season][state.hour]; return {...t, precipitation:0, snowfall:0}; }
+function setTypical(){ const t = typical(); for (const [k] of SL) $("#"+k).value = t[k]; }
+function read(){ const x = {season:state.season, hour:state.hour}; for (const [k] of SL) x[k] = +$("#"+k).value; return x; }
+const dirName = d => ["N","NE","E","SE","S","SW","W","NW"][Math.round(d/45)%8];
+function render(){
+  document.querySelectorAll("#season button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===state.season));
+  $("#hour").value = state.hour; $("#o-hour").textContent = String(state.hour).padStart(2,"0")+":00";
+  const x = read();
+  for (const [k,,u] of SL) $("#o-"+k).textContent = k==="wind_direction_10m" ? `${x[k]}° (${dirName(x[k])})` : `${x[k]} ${u}`;
+  const y = predict(x);
+  $("#pred").textContent = y.toFixed(1)+" °C";
+  $("#chg").textContent = `${fmt(y-x.temperature_2m)} °C in the next hour`;
+  // contributions: swap one group at a time from typical to the chosen value
+  const t = {...typical(), season:x.season, hour:x.hour, temperature_2m:x.temperature_2m};
+  const base = predict(t) - t.temperature_2m;
+  const groups = [["Sunshine",["shortwave_radiation"]],["Cloud cover",["cloud_cover"]],["Humidity",["relative_humidity_2m"]],["Wind",["wind_speed_10m","wind_direction_10m"]],["Rain & snow",["precipitation","snowfall"]],["Pressure",["surface_pressure"]]];
+  const rows = [["Typical for this hour",base,true]];
+  let cur = {...t};
+  for (const [name,ks] of groups){ const before = predict(cur); for (const k of ks) cur[k]=x[k]; rows.push([name, predict(cur)-before]); }
+  const mx = Math.max(0.5, ...rows.map(r=>Math.abs(r[1])));
+  $("#contrib").innerHTML = rows.map(([n,v,b])=>{
+    const w = Math.abs(v)/mx*50, left = v>=0 ? 50 : 50-w;
+    return `<div class="contrib"><span${b?' style="font-weight:600"':''}>${n}</span><div class="bar"><i style="left:${left}%;width:${w}%;background:var(${b?'--neutral':v>=0?'--pos':'--neg'})"></i></div><span class="v">${fmt(v,2)}</span></div>`;
+  }).join("") + `<div class="contrib" style="border-top:1px solid var(--line);padding-top:6px;font-weight:600"><span>Total change</span><span></span><span class="v">${fmt(y-x.temperature_2m,2)}</span></div>`;
+}
+$("#season").onclick = e=>{ if(e.target.dataset.s){ state.season=e.target.dataset.s; setTypical(); render(); } };
+$("#hour").oninput = e=>{ state.hour=+e.target.value; setTypical(); render(); };
+$("#sliders").oninput = render;
+$("#reset").onclick = ()=>{ setTypical(); render(); };
+const PRESETS={sunny:{season:"summer",hour:12,v:{temperature_2m:28,shortwave_radiation:850,cloud_cover:0,relative_humidity_2m:30,wind_speed_10m:6}},
+ night:{season:"winter",hour:2,v:{temperature_2m:-6,shortwave_radiation:0,cloud_cover:100,relative_humidity_2m:85,wind_speed_10m:3}},
+ rain:{season:"spring",hour:19,v:{temperature_2m:11,shortwave_radiation:40,cloud_cover:100,relative_humidity_2m:92,wind_speed_10m:9,precipitation:1.5}}};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ const p=PRESETS[b.dataset.p]; state.season=p.season; state.hour=p.hour; setTypical(); for(const k in p.v) $("#"+k).value=p.v[k]; render(); });
+setTypical(); render();
+
+// ---------- charts (plain SVG) ----------
+function lineChart(el, {xs, series, yLabel, xTicks, xFmt, h=320, zero=false}){
+  const W=900, H=h, m={l:52,r:18,t:12,b:38};
+  const all = series.flatMap(s=>s.v); let lo=Math.min(...all), hi=Math.max(...all);
+  const pad=(hi-lo)*0.08; lo-=pad; hi+=pad;
+  const X=i=>m.l+i/(xs.length-1)*(W-m.l-m.r), Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+  const step = niceStep((hi-lo)/5); let g="";
+  for (let v=Math.ceil(lo/step)*step; v<=hi; v+=step){ g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`; }
+  if (zero && lo<0 && hi>0) g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink2)" stroke-width="1"/>`;
+  for (const i of xTicks) g+=`<text x="${X(i)}" y="${H-m.b+20}" text-anchor="middle">${xFmt(i)}</text>`;
+  g+=`<text transform="translate(14 ${(H-m.b+m.t)/2}) rotate(-90)" text-anchor="middle">${yLabel}</text>`;
+  const paths = series.map(s=>`<path d="${s.v.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("")}" fill="none" stroke="var(${s.c})" stroke-width="2" ${s.dash?'stroke-dasharray="6 4"':''} stroke-linejoin="round"/>`).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${yLabel}">${g}${paths}<line class="xh" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink2)" stroke-dasharray="3 3" opacity="0"/><g class="dots"></g><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/></svg><div class="tip"></div>`;
+  const svg=el.querySelector("svg"), tip=el.querySelector(".tip"), xh=el.querySelector(".xh"), dots=el.querySelector(".dots");
+  svg.addEventListener("mousemove", e=>{
+    const r=svg.getBoundingClientRect(), px=(e.clientX-r.left)/r.width*W;
+    const i=Math.max(0,Math.min(xs.length-1,Math.round((px-m.l)/(W-m.l-m.r)*(xs.length-1))));
+    xh.setAttribute("x1",X(i)); xh.setAttribute("x2",X(i)); xh.setAttribute("opacity",1);
+    dots.innerHTML = series.map(s=>`<circle cx="${X(i)}" cy="${Y(s.v[i])}" r="4.5" fill="var(${s.c})" stroke="var(--surface)" stroke-width="2"/>`).join("");
+    tip.innerHTML = `<b>${xFmt(i,true)}</b><br>`+series.map(s=>`${s.n}: ${s.fmt?s.fmt(s.v[i]):s.v[i].toFixed(2)}`).join("<br>");
+    tip.style.opacity=1; const tx=X(i)/W*r.width; tip.style.left=(tx>r.width*0.6?tx-tip.offsetWidth-12:tx+12)+"px"; tip.style.top="10px";
+  });
+  svg.addEventListener("mouseleave", ()=>{ tip.style.opacity=0; xh.setAttribute("opacity",0); dots.innerHTML=""; });
+}
+function niceStep(r){ const p=10**Math.floor(Math.log10(r)), f=r/p; return (f<1.5?1:f<3?2:f<7?5:10)*p; }
+const legend = (el, items) => el.innerHTML = items.map(([n,c,d])=>`<span class="${d?'dash':''}" style="--c:var(${c})">${n}</span>`).join("");
+
+const hrs=[...Array(24).keys()];
+legend($("#lg-cycle"), SEAS.map((s,i)=>[cap(s),SCOL[i]]));
+lineChart($("#ch-cycle"), {xs:hrs, series:SEAS.map((s,i)=>({n:cap(s),c:SCOL[i],v:D.profile[s],fmt:v=>fmt(v,2)+" °C"})),
+  yLabel:"Mean change next hour (°C)", xTicks:[0,3,6,9,12,15,18,21], xFmt:(i,l)=>String(i).padStart(2,"0")+":00", zero:true});
+
+legend($("#lg-era"), [["Plain ERA5, 25 km (rejected)","--s2"],["ERA5-Land, 9 km (used)","--s1"]]);
+const et=D.era5.time;
+lineChart($("#ch-era"), {xs:et, series:[{n:"ERA5",c:"--s2",v:D.era5.era5,fmt:v=>v.toFixed(1)+" °C"},{n:"ERA5-Land",c:"--s1",v:D.era5.era5_seamless,fmt:v=>v.toFixed(1)+" °C"}],
+  yLabel:"Temperature (°C)", xTicks:et.map((_,i)=>i).filter(i=>i%12===0), xFmt:i=>et[i]});
+
+legend($("#lg-week"), [["Actual","--neutral"],["Model","--s1",true]]);
+const wt=D.week.time;
+lineChart($("#ch-week"), {xs:wt, h:300, series:[{n:"Actual",c:"--neutral",v:D.week.actual,fmt:v=>v.toFixed(1)+" °C"},{n:"Model",c:"--s1",v:D.week.pred,dash:true,fmt:v=>v.toFixed(1)+" °C"}],
+  yLabel:"Temperature (°C)", xTicks:wt.map((_,i)=>i).filter(i=>i%24===12), xFmt:(i,l)=>l?wt[i]:wt[i].slice(0,3)});
+
+// model bars
+(function(){
+  const rows=[["Persistence: next hour = now",M.persistence],["+ current temperature only",M.m1],["+ weather, hour, season",M.m2],["Final: + interactions",M.final]];
+  const W=520,rowH=58,H=rows.length*rowH+30,l=8,r=70,mx=1.5, X=v=>l+v/mx*(W-l-r);
+  let s=""; for (const t of [0,0.5,1,1.5]) s+=`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H-24}" stroke="var(--grid)"/><text x="${X(t)}" y="${H-6}" text-anchor="middle">${t}</text>`;
+  rows.forEach(([n,v],i)=>{ const y=i*rowH; const fin=i===3;
+    s+=`<text x="${l}" y="${y+16}" style="fill:var(--ink);font-weight:${fin?700:400}">${n}</text><rect x="${X(0)}" y="${y+24}" width="${X(v)-X(0)}" height="18" rx="4" fill="var(${fin?'--s1':'--neutral'})"><title>${n}: ${v.toFixed(2)} °C</title></rect><text x="${X(v)+8}" y="${y+38}" style="fill:var(--ink);font-weight:600">${v.toFixed(2)}</text>`; });
+  $("#ch-models").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Test RMSE by model">${s}</svg>`;
+})();
+
+// R2 change bars
+(function(){
+  const rows=[["Persistence",0],["+ weather, hour, season",D.metrics.r2_m2],["Final model",M.r2_change]];
+  const W=520,rowH=58,H=rows.length*rowH+30,l=8,r=70,X=v=>l+v*(W-l-r);
+  let s=""; for (const t of [0,0.25,0.5,0.75,1]) s+=`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H-24}" stroke="var(--grid)"/><text x="${X(t)}" y="${H-6}" text-anchor="middle">${t*100}%</text>`;
+  rows.forEach(([n,v],i)=>{ const y=i*rowH, fin=i===2;
+    s+=`<text x="${l}" y="${y+16}" style="fill:var(--ink);font-weight:${fin?700:400}">${n}</text>`+(v>0?`<rect x="${X(0)}" y="${y+24}" width="${X(v)-X(0)}" height="18" rx="4" fill="var(${fin?'--s1':'--neutral'})"><title>${n}: ${(v*100).toFixed(0)} %</title></rect>`:"")+`<text x="${X(v)+8}" y="${y+38}" style="fill:var(--ink);font-weight:600">${(v*100).toFixed(0)} %</text>`; });
+  $("#ch-r2").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of hourly change explained">${s}</svg>`;
+})();
+
+// findings table
+(function(){
+  const E=D.effects, rows=[
+    ["Current temperature +1 °C","temp","yes","≈ 1, as expected"],
+    ["Sunshine +100 W/m²","sun","yes","Positive, as expected"],
+    ["Cloud +50 % at night","cloud_night","yes","Positive at night"],
+    ["Cloud +50 % in the day","cloud_day","yes","Negative in the day"],
+    ["Wind +5 km/h","wind","nx","No prior expectation"],
+    ["Humidity +10 %","hum","no","Expected negative"],
+    ["Rain +1 mm","rain","yes","Negative, as expected"],
+    ["Snow +1 cm","snow","ns","Expected negative; too few snowy hours"],
+    ["Pressure +1 hPa","pres","nx","No prior expectation"]];
+  const lab={yes:"Supported",no:"Opposite",ns:"Not significant",nx:"Exploratory"};
+  $("#tbl tbody").innerHTML = rows.map(([n,k,c,t])=>{ const e=E[k]; const d=Math.abs(e.est)<0.12?3:2;
+    return `<tr><td>${n}</td><td class="num"><b>${fmt(e.est,d)}</b></td><td class="num">${fmt(e.lo,d)} to ${fmt(e.hi,d)}</td><td><span class="badge ${c}">${lab[c]}</span> <span class="note">${t}${e.p>0.05?" (p = "+e.p.toFixed(2)+")":""}</span></td></tr>`; }).join("");
+})();
+</script>
+</body>
+</html>
